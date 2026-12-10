@@ -42,11 +42,23 @@
 
         <p>Welcome to Locker Security System</p>
 
-        <h3>Locker Status: Secure</h3>
+        <h3>Locker Status: {{ status }}</h3>
 
-        <button onclick="alert('Locker Status: Secure')">
-            Check Locker Status
-        </button>
+<p>Last Updated: {{ updated_at }}</p>
+
+<form action="{{ url_for('update') }}" method="POST">
+    <button type="submit" name="status" value="Secure">
+        Secure
+    </button>
+
+    <button type="submit" name="status" value="Open">
+        Open
+    </button>
+
+    <button type="submit" name="status" value="Alert">
+        Alert
+    </button>
+</form>
 
     </div>
 </body>
