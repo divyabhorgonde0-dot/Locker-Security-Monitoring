@@ -3,63 +3,59 @@
 <html>
 <head>
     <title>Locker Security Monitoring</title>
-
     <style>
         body {
             font-family: Arial;
-            background: #eaf2f8;
             text-align: center;
-            padding: 30px;
+            background: #eaf2f8;
+            padding: 40px;
         }
-
         .container {
             background: white;
             padding: 30px;
-            border-radius: 12px;
+            border-radius: 15px;
             max-width: 500px;
             margin: auto;
         }
-
-        h1 {
-            color: #174a7e;
-        }
-
         button {
-            background: #174a7e;
-            color: white;
             padding: 12px 25px;
+            margin: 10px;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
+            color: white;
             cursor: pointer;
+            background: #1976d2;
+        }
+        .alert {
+            color: red;
+            font-weight: bold;
         }
     </style>
 </head>
-
 <body>
-    <div class="container">
+<div class="container">
+    <h1>Locker Security Monitoring</h1>
 
-        <h1>Locker Security Monitoring</h1>
+    <h3>Locker Status: {{ locker_status }}</h3>
 
-        <p>Welcome to Locker Security System</p>
+    <form action="/lock" method="POST">
+        <button type="submit">LOCK</button>
+    </form>
 
-        <h3>Locker Status: {{ status }}</h3>
+    <form action="/unlock" method="POST">
+        <button type="submit">UNLOCK</button>
+    </form>
 
-<p>Last Updated: {{ updated_at }}</p>
+    <h3>Security Status</h3>
+    <p class="alert">{{ security_alert }}</p>
 
-<form action="{{ url_for('update') }}" method="POST">
-    <button type="submit" name="status" value="Secure">
-        Secure
-    </button>
+    <form action="/alert" method="POST">
+        <button type="submit">GENERATE ALERT</button>
+    </form>
 
-    <button type="submit" name="status" value="Open">
-        Open
-    </button>
-
-    <button type="submit" name="status" value="Alert">
-        Alert
-    </button>
-</form>
-
-    </div>
+    <form action="/reset-alert" method="POST">
+        <button type="submit">RESET ALERT</button>
+    </form>
+</div>
 </body>
 </html>
