@@ -4,9 +4,9 @@ from datetime import datetime
 from functools import wraps
 
 app = Flask(__name__)
-app.secret_key = "locker_project_secret_key_change_later"
+app.secret_key = "smart_locker_secret_key_2026"
 
-# Demo login details
+# Admin login details
 USERNAME = "admin"
 PASSWORD = "locker123"
 
@@ -16,6 +16,7 @@ security_alert = "No Security Alert"
 activity_history = []
 
 
+# Record activities
 def add_activity(message):
     activity_history.insert(0, {
         "message": message,
@@ -23,6 +24,7 @@ def add_activity(message):
     })
 
 
+# Login protection
 def login_required(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
@@ -32,6 +34,7 @@ def login_required(function):
     return wrapper
 
 
+# Login page
 @app.route("/", methods=["GET", "POST"])
 def login():
     error = ""
@@ -44,15 +47,24 @@ def login():
             session["admin"] = username
             add_activity("Admin logged in")
             return redirect(url_for("dashboard"))
-        else:
-            error = "Invalid username or password!"
 
-    return render_template("index.html", page="login", error=error)
+        error = "Invalid username or password!"
+
+    return render_template(
+        "index.html",
+        page="login",
+        error=error
+    )
 
 
-@app.route("/dashboard")
+# Admin dashboard
+@app.route("/dashboard", methods=["GET", "POST"])
 @login_required
 def dashboard():
+
+    if request.method == "POST":
+        return redirect(url_for("dashboard"))
+
     return render_template(
         "index.html",
         page="dashboard",
@@ -62,49 +74,60 @@ def dashboard():
     )
 
 
-@app.route("/lock", methods=["POST"])
+# Lock locker
+@app.route("/lock", methods=["GET", "POST"])
 @login_required
 def lock():
     global locker_status
-    locker_status = "Locked"
-    add_activity("Locker Locked")
+    if request.method == "POST":
+        locker_status = "Locked"
+        add_activity("Locker Locked")
     return redirect(url_for("dashboard"))
 
 
-@app.route("/unlock", methods=["POST"])
+# Unlock locker
+@app.route("/unlock", methods=["GET", "POST"])
 @login_required
 def unlock():
     global locker_status
-    locker_status = "Unlocked"
-    add_activity("Locker Unlocked")
+    if request.method == "POST":
+        locker_status = "Unlocked"
+        add_activity("Locker Unlocked")
     return redirect(url_for("dashboard"))
 
 
-@app.route("/generate_alert", methods=["POST"])
+# Generate security alert
+@app.route("/generate_alert", methods=["GET", "POST"])
 @login_required
 def generate_alert():
     global security_alert
-    security_alert = "WARNING: Suspicious Activity Detected!"
-    add_activity("Security Alert Generated")
+    if request.method == "POST":
+        security_alert = "WARNING: Suspicious Activity Detected!"
+        add_activity("Security Alert Generated")
     return redirect(url_for("dashboard"))
 
 
-@app.route("/reset_alert", methods=["POST"])
+# Reset security alert
+@app.route("/reset_alert", methods=["GET", "POST"])
 @login_required
 def reset_alert():
     global security_alert
-    security_alert = "No Security Alert"
-    add_activity("Security Alert Reset")
+    if request.method == "POST":
+        security_alert = "No Security Alert"
+        add_activity("Security Alert Reset")
     return redirect(url_for("dashboard"))
 
 
-@app.route("/logout", methods=["POST"])
+# Logout
+@app.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
-    add_activity("Admin logged out")
-    session.clear()
+    if request.method == "POST":
+        add_activity("Admin logged out")
+        session.clear()
     return redirect(url_for("login"))
 
 
+# Run application
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
