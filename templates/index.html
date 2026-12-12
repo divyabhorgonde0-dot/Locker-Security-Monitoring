@@ -2,60 +2,55 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Locker Security Monitoring</title>
-    <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background: #eaf2f8;
-            padding: 40px;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            max-width: 500px;
-            margin: auto;
-        }
-        button {
-            padding: 12px 25px;
-            margin: 10px;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            cursor: pointer;
-            background: #1976d2;
-        }
-        .alert {
-            color: red;
-            font-weight: bold;
-        }
-    </style>
+
+    <title>Locker Admin Login</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
 </head>
+
 <body>
-<div class="container">
-    <h1>Locker Security Monitoring</h1>
 
-    <h3>Locker Status: {{ locker_status }}</h3>
+<div class="login-box">
 
-    <form action="/lock" method="POST">
-        <button type="submit">LOCK</button>
+    <h1>🔐 Smart Locker</h1>
+
+    <h2>Admin Login</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter Username"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter Password"
+            required
+        >
+
+        <button type="submit">
+            Login
+        </button>
+
     </form>
 
-    <form action="/unlock" method="POST">
-        <button type="submit">UNLOCK</button>
-    </form>
+    <p class="footer">
+        Locker Security Monitoring System
+    </p>
 
-    <h3>Security Status</h3>
-    <p class="alert">{{ security_alert }}</p>
-
-    <form action="/alert" method="POST">
-        <button type="submit">GENERATE ALERT</button>
-    </form>
-
-    <form action="/reset-alert" method="POST">
-        <button type="submit">RESET ALERT</button>
-    </form>
 </div>
+
 </body>
 </html>
