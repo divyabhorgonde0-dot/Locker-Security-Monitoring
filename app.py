@@ -1,133 +1,116 @@
 
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from datetime import datetime
-from functools import wraps
+import os
 
 app = Flask(__name__)
-app.secret_key = "smart_locker_secret_key_2026"
+app.secret_key = "smart_locker_demo_secret_2026"
 
-# Admin login details
-USERNAME = "admin"
-PASSWORD = "locker123"
+# Demo admin credentials
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "1234"
 
 # Locker information
-locker_status = "Unlocked"
+locker_status = "LOCKED"
 security_alert = "No Security Alert"
-activity_history = []
+events = []
 
-
-# Record activities
-def add_activity(message):
-    activity_history.insert(0, {
+def add_event(message):
+    events.insert(0, {
         "message": message,
-        "time": datetime.now().strftime("%d-%m-%Y %I:%M:%S %p")
+        "time": datetime.now().strftime("%d-%m-%Y %H:%M:%S")
     })
 
-
-# Login protection
-def login_required(function):
-    @wraps(function)
-    def wrapper(*args, **kwargs):
-        if "admin" not in session:
-            return redirect(url_for("login"))
-        return function(*args, **kwargs)
-    return wrapper
-
-
-# Login page
 @app.route("/", methods=["GET", "POST"])
-def login():
-    error = ""
-
+def home():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
 
-        if username == USERNAME and password == PASSWORD:
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session["admin"] = username
-            add_activity("Admin logged in")
+            add_event("Admin logged in")
             return redirect(url_for("dashboard"))
 
-        error = "Invalid username or password!"
+        flash("Invalid username or password")
 
-    return render_template(
-        "index.html",
-        page="login",
-        error=error
-    )
-
-
-# Admin dashboard
-@app.route("/dashboard", methods=["GET", "POST"])
-@login_required
-def dashboard():
-
-    if request.method == "POST":
+    if session.get("admin"):
         return redirect(url_for("dashboard"))
+
+    return render_template("index.html", page="login")
+
+
+@app.route("/dashboard")
+def dashboard():
+    if not session.get("admin"):
+        return redirect(url_for("home"))
 
     return render_template(
         "index.html",
         page="dashboard",
         locker_status=locker_status,
         security_alert=security_alert,
-        history=activity_history
+        events=events
     )
 
 
-# Lock locker
-@app.route("/lock", methods=["GET", "POST"])
-@login_required
+@app.route("/lock", methods=["POST"])
 def lock():
     global locker_status
-    if request.method == "POST":
-        locker_status = "Locked"
-        add_activity("Locker Locked")
+
+    if not session.get("admin"):
+        return redirect(url_for("home"))
+
+    locker_status = "LOCKED"
+    add_event("Locker locked")
+    flash("Locker locked successfully")
     return redirect(url_for("dashboard"))
 
 
-# Unlock locker
-@app.route("/unlock", methods=["GET", "POST"])
-@login_required
+@app.route("/unlock", methods=["POST"])
 def unlock():
     global locker_status
-    if request.method == "POST":
-        locker_status = "Unlocked"
-        add_activity("Locker Unlocked")
+
+    if not session.get("admin"):
+        return redirect(url_for("home"))
+
+    locker_status = "UNLOCKED"
+    add_event("Locker unlocked")
+    flash("Locker unlocked successfully")
     return redirect(url_for("dashboard"))
 
 
-# Generate security alert
-@app.route("/generate_alert", methods=["GET", "POST"])
-@login_required
-def generate_alert():
+@app.route("/alert", methods=["POST"])
+def alert():
     global security_alert
-    if request.method == "POST":
-        security_alert = "WARNING: Suspicious Activity Detected!"
-        add_activity("Security Alert Generated")
+
+    if not session.get("admin"):
+        return redirect(url_for("home"))
+
+    security_alert = "SECURITY ALERT DETECTED!"
+    add_event("Security alert generated")
+    flash("Security alert generated")
     return redirect(url_for("dashboard"))
 
 
-# Reset security alert
-@app.route("/reset_alert", methods=["GET", "POST"])
-@login_required
+@app.route("/reset-alert", methods=["POST"])
 def reset_alert():
     global security_alert
-    if request.method == "POST":
-        security_alert = "No Security Alert"
-        add_activity("Security Alert Reset")
+
+    if not session.get("admin"):
+        return redirect(url_for("home"))
+
+    security_alert = "No Security Alert"
+    add_event("Security alert reset")
+    flash("Security alert reset")
     return redirect(url_for("dashboard"))
 
 
-# Logout
-@app.route("/logout", methods=["GET", "POST"])
-@login_required
+@app.route("/logout")
 def logout():
-    if request.method == "POST":
-        add_activity("Admin logged out")
-        session.clear()
-    return redirect(url_for("login"))
+    session.clear()
+    return redirect(url_for("home"))
 
 
-# Run application
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
