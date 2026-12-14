@@ -1,56 +1,263 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Locker Security</title>
 
-    <title>Locker Admin Login</title>
+<style>
+* {
+    box-sizing: border-box;
+}
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #243247;
+}
 
+.header {
+    background: #142b4a;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: 35px auto;
+}
+
+.login-box {
+    background: white;
+    max-width: 400px;
+    margin: 70px auto;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px #cbd3df;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccd3dd;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    font-size: 15px;
+    margin: 5px;
+}
+
+.login-btn {
+    background: #1769aa;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.lock-btn {
+    background: #198754;
+}
+
+.unlock-btn {
+    background: #1769aa;
+}
+
+.alert-btn {
+    background: #dc3545;
+}
+
+.reset-btn {
+    background: #6c757d;
+}
+
+.logout-btn {
+    background: #dc3545;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin: 18px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #d7dee8;
+}
+
+.status {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1769aa;
+}
+
+.alert {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.success {
+    color: #198754;
+}
+
+.flash {
+    background: #e1f2e8;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 7px;
+    color: #17683a;
+}
+
+.event {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+.small {
+    color: #777;
+    font-size: 12px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        width: 94%;
+    }
+
+    button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="login-box">
-
+<div class="header">
     <h1>🔐 Smart Locker</h1>
+    <p>Locker Security Monitoring System</p>
+</div>
 
+{% if page == "login" %}
+
+<div class="login-box">
     <h2>Admin Login</h2>
+    <p>Login to manage your smart locker</p>
 
     {% with messages = get_flashed_messages() %}
         {% for message in messages %}
-            <p class="error">{{ message }}</p>
+            <p class="alert">{{ message }}</p>
         {% endfor %}
     {% endwith %}
 
-    <form method="POST">
+    <form method="POST" action="/">
+        <input type="text"
+               name="username"
+               placeholder="Enter Username"
+               required>
 
-        <input
-            type="text"
-            name="username"
-            placeholder="Enter Username"
-            required
-        >
+        <input type="password"
+               name="password"
+               placeholder="Enter Password"
+               required>
 
-        <input
-            type="password"
-            name="password"
-            placeholder="Enter Password"
-            required
-        >
-
-        <button type="submit">
+        <button type="submit" class="login-btn">
             Login
         </button>
-
     </form>
 
-    <p class="footer">
-        Locker Security Monitoring System
-    </p>
+    <p class="small">Authorized Admin Only</p>
+</div>
+
+{% elif page == "dashboard" %}
+
+<div class="container">
+
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, Administrator!</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Locker Status</h3>
+        <p class="status">{{ locker_status }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Locker Controls</h3>
+
+        <form method="POST" action="/lock">
+            <button type="submit" class="lock-btn">
+                🔒 LOCK
+            </button>
+        </form>
+
+        <form method="POST" action="/unlock">
+            <button type="submit" class="unlock-btn">
+                🔓 UNLOCK
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Security Monitoring</h3>
+
+        <p class="alert">{{ security_alert }}</p>
+
+        <form method="POST" action="/alert">
+            <button type="submit" class="alert-btn">
+                ⚠ GENERATE ALERT
+            </button>
+        </form>
+
+        <form method="POST" action="/reset-alert">
+            <button type="submit" class="reset-btn">
+                RESET ALERT
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Activity History</h3>
+
+        {% if events %}
+            {% for event in events %}
+                <div class="event">
+                    <strong>{{ event.message }}</strong>
+                    <p class="small">{{ event.time }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No activities recorded yet.</p>
+        {% endif %}
+    </div>
+
+    <form action="/logout" method="GET">
+        <button type="submit" class="logout-btn">
+            Logout
+        </button>
+    </form>
 
 </div>
+
+{% endif %}
 
 </body>
 </html>
